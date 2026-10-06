@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连接排查</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#6b7280; --line:#e5e7eb;
+          --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --accent:#2563eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1115; --card:#181b21; --text:#e6e6e6; --muted:#9aa0a6; --line:#2a2e36; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--text);
+         font:14px/1.5 system-ui, -apple-system, "Microsoft YaHei", sans-serif; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--bad); display:inline-block; }
+  .dot.ok { background:var(--ok); } .dot.warn { background:var(--warn); }
+  input[type=text] { flex:1; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px;
+                     background:var(--bg); color:var(--text); }
+  button { padding:8px 14px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  .muted { color:var(--muted); font-size:12px; }
+  #log { max-height:50vh; overflow:auto; font-family:ui-monospace, Consolas, monospace; font-size:12px; }
+  #log div { padding:4px 0; border-bottom:1px solid var(--line); word-break:break-all; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <span id="dot" class="dot"></span><strong id="state">未连接</strong>
+      <span class="muted" id="since"></span>
+    </div>
+    <div class="muted" id="url"></div>
+  </div>
+
+  <div class="card row">
+    <label>角色
+      <select id="role"><option value="parent">家长端 parent</option><option value="cockpit">驾驶舱 cockpit</option></select>
+    </label>
+    <label><input type="checkbox" id="hb" checked> 应用层心跳（20 秒）</label>
+    <button id="reconnect">重新连接</button>
+  </div>
+
+  <div class="card row">
+    <input type="text" id="text" placeholder="输入测试消息（不要输入真实信息）" value="你好">
+    <button id="send">发送</button>
+  </div>
+
+  <div class="card">
+    <div class="muted" id="stats">已发 0 · 已收 0 · 最近延迟 -</div>
+    <div id="log"></div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const proto = location.protocol === "https:" ? "wss:" : "ws:";      // https 页面必须用 wss
+const clientId = Math.random().toString(36).slice(2, 8);
+const HB_INTERVAL = 20000, PONG_TIMEOUT = 10000, BACKOFF = [1, 2, 4, 8, 10];
+
+let sock = null, attempt = 0, seq = 0, sent = 0, recv = 0;
+let hbTimer = null, pongTimer = null, retryTimer = null;
+const sentAt = new Map();                                             // 消息 id → 发出时间
+
+function setState(cls, text) {
+  $("dot").className = "dot " + cls; $("state").textContent = text;
+}
+function log(text) {
+  const d = document.createElement("div");
+  d.textContent = new Date().toLocaleTimeString() + "  " + text;      // textContent 防止注入
+  $("log").prepend(d);
+}
+function stats(latency) {
+  $("stats").textContent = `已发 ${sent} · 已收 ${recv} · 最近延迟 ${latency ?? "-"}`;
+}
+
+function connect() {
+  clearTimeout(retryTimer);
+  const url = `${proto}//${location.host}/ws?role=${$("role").value}`;
+  $("url").textContent = url;
+  const s = new WebSocket(url);
+  sock = s;
+  setState("warn", attempt ? `重连中（第 ${attempt} 次）` : "连接中");
+
+  s.onopen = () => {
+    if (s !== sock) return;
+    attempt = 0;
+    setState("ok", "已连接");
+    $("since").textContent = "自 " + new Date().toLocaleTimeString();
+    log("✅ 已连接");
+    startHeartbeat();
+  };
+  s.onmessage = e => {
+    if (s !== sock) return;
+    const msg = JSON.parse(e.data);
+    if (msg.type === "pong") { clearTimeout(pongTimer); return; }
+    recv++;
+    let latency = null;
+    if (sentAt.has(msg.id)) { latency = Math.round(performance.now() - sentAt.get(msg.id)) + " ms"; sentAt.delete(msg.id); }
+    log(`⬇ [${msg.from}] ${msg.data}` + (latency ? `  （往返 ${latency}）` : ""));
+    stats(latency);
+  };
+  s.onclose = () => { if (s === sock) drop("连接关闭"); };
+}
+
+function drop(reason) {                                               // 统一处理断线：停心跳、安排重连
+  stopHeartbeat();
+  const old = sock; sock = null;
+  try { old && old.close(); } catch {}
+  const wait = BACKOFF[Math.min(attempt, BACKOFF.length - 1)];
+  attempt++;
+  setState("bad", `已断开，${wait} 秒后重连`);
+  $("since").textContent = "";
+  log(`❌ ${reason}，${wait} 秒后第 ${attempt} 次重连`);
+  retryTimer = setTimeout(connect, wait * 1000);
+}
+
+function startHeartbeat() {
+  stopHeartbeat();
+  if (!$("hb").checked) return;
+  hbTimer = setInterval(() => {
+    if (!sock || sock.readyState !== WebSocket.OPEN) return;
+    sock.send(JSON.stringify({ type: "ping", id: `${clientId}-hb` }));
+    pongTimer = setTimeout(() => drop("心跳超时（10 秒未收到 pong）"), PONG_TIMEOUT);
+  }, HB_INTERVAL);
+}
+function stopHeartbeat() { clearInterval(hbTimer); clearTimeout(pongTimer); }
+
+$("send").onclick = () => {
+  if (!sock || sock.readyState !== WebSocket.OPEN) return log("⚠ 未连接，无法发送");
+  const id = `${clientId}-${++seq}`;
+  sentAt.set(id, performance.now());
+  sock.send(JSON.stringify({ type: "msg", id, data: $("text").value }));
+  sent++; stats();
+};
+$("text").onkeydown = e => { if (e.key === "Enter") $("send").click(); };
+$("hb").onchange = () => { log($("hb").checked ? "心跳已开启" : "心跳已关闭"); startHeartbeat(); };
+$("reconnect").onclick = $("role").onchange = () => { attempt = 0; drop("手动重连"); };
+
+connect();
+</script>
+</body>
+</html>

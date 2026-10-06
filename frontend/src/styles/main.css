@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+/* 设计变量：深色舞台（deck）+ 霓虹辅助色（signal 青 / neon 紫、蓝、橙）+ 家长端深蓝（brand） */
+@theme {
+  --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+
+  --color-brand-50: #eff4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-500: #3b6ff0;
+  --color-brand-600: #2554d8;
+  --color-brand-700: #1d43b0;
+  --color-brand-900: #172b6b;
+  --color-ink-900: #0f1a31;            /* 家长端屏幕上的黑蓝色：文字、头像边框、气泡、按钮 */
+  --color-ink-800: #15233f;
+  --color-ink-700: #1e2f52;
+  --color-ember-100: #ffe8d6;          /* 家长端屏幕的橙色系 */
+  --color-ember-200: #ffd2ae;
+  --color-ember-300: #ffb27a;
+  --color-ember-400: #ff9a4d;
+  --color-ember-500: #f2763a;
+  --color-ember-600: #d95a2b;
+  --color-ember-700: #b4461f;
+  --color-ember-800: #8c3518;
+  --color-ember-900: #5e2410;
+
+  --color-deck-950: #070c18;           /* 舞台背景，替代纯黑 */
+  --color-deck-900: #0b1324;
+  --color-deck-800: #111b30;
+  --color-deck-700: #1c2a47;
+  --color-deck-500: #4a5d82;
+  --color-deck-300: #9fb0cf;
+  --color-deck-100: #e6ecf5;           /* 主文字，替代纯白 */
+
+  --color-signal-400: #2dd4e6;         /* 青：实时、在线、数据 */
+  --color-neon-violet: #8b7cf6;        /* 紫：AI 感 */
+  --color-neon-blue: #4f7cff;          /* 蓝 */
+  --color-neon-orange: #ff8a3d;        /* 橙：微弱暖色点缀 */
+  --color-alert-400: #f5b83d;          /* 琥珀：攻单建议等需要突出的提醒 */
+
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-live-glow: live-glow 2.4s ease-in-out infinite;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+  --animate-msg-in: msg-in 0.35s ease-out both;
+
+  @keyframes breathe {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(16 185 129 / 0.55); }
+    50% { opacity: 0.75; box-shadow: 0 0 0 6px rgb(16 185 129 / 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes live-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(45 212 230 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.05); }
+    50% { box-shadow: 0 0 22px 2px rgb(45 212 230 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.05); }
+  }
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes typing {
+    0%, 100% { opacity: 0.25; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-2px); }
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 130% 0; }
+  to { background-position: -130% 0; }
+}
+
+/* 舞台背景：深夜蓝 + 四团极淡的环境光（iPad 后方青、右上紫、顶部蓝、底部微弱橙） */
+@utility stage-bg {
+  background-color: var(--color-deck-950);
+  background-image:
+    radial-gradient(38% 50% at 16% 58%, rgb(45 212 230 / 0.16), transparent 70%),
+    radial-gradient(35% 45% at 90% 6%, rgb(139 124 246 / 0.20), transparent 70%),
+    radial-gradient(30% 30% at 46% 0%, rgb(79 124 255 / 0.14), transparent 70%),
+    radial-gradient(36% 26% at 64% 104%, rgb(255 138 61 / 0.09), transparent 70%);
+}
+
+/* 家长端屏幕：统一的橙色系炫光底色（左上亮橙光、右侧暖光斑，向下逐渐加深为深橙） */
+@utility screen-ember {
+  background-color: var(--color-ember-600);
+  background-image:
+    radial-gradient(120% 65% at 15% -5%, var(--color-ember-300) 0%, var(--color-ember-400) 30%, transparent 70%),
+    radial-gradient(70% 45% at 105% 30%, rgb(255 210 174 / 0.55), transparent 65%),
+    linear-gradient(180deg, var(--color-ember-500) 0%, var(--color-ember-600) 55%, var(--color-ember-700) 100%);
+}
+
+/* 家长端对话中的卡片底板：黑蓝玻璃 + 淡橙描边与光晕（方案卡、价格、时段、留资、预约成功） */
+@utility kiosk-card {
+  border: 1px solid rgb(255 178 122 / 0.3);
+  border-radius: 1rem;
+  background: rgb(15 26 49 / 0.88);
+  color: var(--color-ember-100);
+  box-shadow: 0 10px 28px -10px rgb(15 26 49 / 0.7), 0 0 18px -4px rgb(255 154 77 / 0.35);
+  backdrop-filter: blur(12px);
+}
+
+/* 银色金属边框：多段明暗交替模拟拉丝铝的反光 */
+@utility metal-bezel {
+  background: linear-gradient(135deg,
+    #f3f4f6 0%, #c6cad1 16%, #8f949c 30%, #eceef1 46%, #a5aab2 60%, #e3e5e9 78%, #959aa3 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    inset 0 0 0 2px rgb(0 0 0 / 0.18),
+    inset 0 2px 3px rgb(255 255 255 / 0.6),
+    0 40px 80px -24px rgb(0 0 0 / 0.8),
+    0 0 40px -8px rgb(255 154 77 / 0.35);
+}
+
+/* 金属边框上的直线高光：两道斜向的笔直反光 + 顶边一条亮线 */
+@utility metal-streaks {
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 18%, rgb(255 255 255 / 0.85) 19.5%, transparent 21.5%),
+    linear-gradient(118deg, transparent 72%, rgb(255 255 255 / 0.6) 73.2%, transparent 74.6%),
+    linear-gradient(90deg, transparent 8%, rgb(255 255 255 / 0.9) 30%, rgb(255 255 255 / 0.9) 70%, transparent 92%) top / 100% 1px no-repeat;
+}
+
+/* 极淡的扫描线，叠在最上层，不响应鼠标 */
+@utility scanlines {
+  pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+}
+
+/* 点阵网格：主控舱背景 */
+@utility dot-grid {
+  background-image: radial-gradient(rgb(148 180 255 / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 玻璃质感面板：半透明底 + 背景模糊 + 冷光描边 + 顶部细高光 */
+@utility glass-panel {
+  background: linear-gradient(180deg, rgb(17 27 48 / 0.72), rgb(11 19 36 / 0.58));
+  border: 1px solid rgb(148 180 255 / 0.12);
+  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 30px -14px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(12px);
+}
+
+/* HUD 角标：左上、右下两个发光折角 */
+@utility hud-corners {
+  position: relative;
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgb(45 212 230 / 0.7);
+    filter: drop-shadow(0 0 3px rgb(45 212 230 / 0.8));
+    pointer-events: none;
+  }
+  &::before { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 0.75rem; }
+  &::after { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 0.75rem; }
+}
+
+/* 流光骨架：一道蓝紫光从右向左扫过，代替"暂无数据" */
+@utility shimmer {
+  background: linear-gradient(100deg,
+    rgb(28 42 71 / 0.55) 30%, rgb(79 124 255 / 0.22) 45%, rgb(139 124 246 / 0.2) 55%, rgb(28 42 71 / 0.55) 70%);
+  background-size: 250% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+
+/* 分栏光线：贴在容器右边缘的渐变发光细线（容器需 relative） */
+@utility glow-divider {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgb(45 212 230 / 0.45), rgb(139 124 246 / 0.45), transparent);
+  box-shadow: 0 0 8px rgb(79 124 255 / 0.5);
+  pointer-events: none;
+}
+
+/* 流光边框：一道"琥珀 → 橙 → 青"的光沿边框持续旋转（攻单卡使用）。内部内容需自带底色 */
+@property --flow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes flow-spin {
+  to { --flow-angle: 360deg; }
+}
+@utility flow-border {
+  position: relative;
+  padding: 1.5px;
+  border-radius: 0.9rem;
+  background: conic-gradient(from var(--flow-angle),
+    rgb(245 184 61 / 0.15) 0deg, var(--color-alert-400) 50deg, var(--color-neon-orange) 100deg,
+    var(--color-signal-400) 160deg, rgb(45 212 230 / 0.15) 220deg, rgb(245 184 61 / 0.15) 360deg);
+  box-shadow: 0 0 24px -6px rgb(245 184 61 / 0.45), 0 0 40px -12px rgb(45 212 230 / 0.35);
+  animation: flow-spin 4s linear infinite;
+}
+
+/* 霓虹渐变文字：青 → 蓝 → 紫 */
+@utility neon-text {
+  background: linear-gradient(90deg, var(--color-signal-400), var(--color-neon-blue), var(--color-neon-violet));
+  background-clip: text;
+  color: transparent;
+}
+
+/* 管理后台的输入框与按钮（深色底、青色焦点） */
+@utility admin-input {
+  border: 1px solid var(--color-deck-700);
+  background: rgb(7 12 24 / 0.6);
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+  color: var(--color-deck-100);
+  outline: none;
+  &:focus { border-color: rgb(45 212 230 / 0.6); box-shadow: 0 0 0 1px rgb(45 212 230 / 0.25); }
+  &::placeholder { color: var(--color-deck-500); }
+}
+@utility admin-btn {
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.75rem;
+  border: 1px solid rgb(45 212 230 / 0.45);
+  color: var(--color-signal-400);
+  background: rgb(45 212 230 / 0.08);
+  &:hover:not(:disabled) { background: rgb(45 212 230 / 0.16); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+/* 滚动条：轨道接近背景色，滑块用橙色炫光。
+   Chrome / Edge 一旦设置了 scrollbar-color 就会忽略 ::-webkit-scrollbar，所以标准属性只给不支持后者的浏览器（Firefox） */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgb(11 19 36 / 0.6); border-radius: 999px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--color-ember-300), var(--color-ember-500));
+  border-radius: 999px;
+  box-shadow: 0 0 6px rgb(255 154 77 / 0.8);
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--color-ember-200), var(--color-ember-400)); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--color-ember-400) rgb(11 19 36 / 0.6); }
+}
+
+html, body, #app { height: 100%; }
+body { margin: 0; background: var(--color-deck-950); -webkit-font-smoothing: antialiased; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

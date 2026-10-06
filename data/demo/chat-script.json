@@ -1,0 +1,150 @@
+{
+  "note": "家长端演示剧本（虚构）：每个节点是一段 AI 回复，可附带卡片，并给出下一步的快捷气泡；effects 是该节点对驾驶舱实时线索的影响（信号由 backend/app/scoring.py 换算成 BANT 分数）。F5 接入模型后由模型生成回复并提取信号。",
+  "start": "welcome",
+  "nodes": {
+    "welcome": {
+      "reply": "您好！我是澄星青少年成长中心的 AI 咨询顾问小智。想了解孩子的体能、专注力成长，可以点下面的问题，或者直接和我说说孩子的情况～",
+      "chips": [
+        { "label": "孩子上课总坐不住", "next": "focus_pain" },
+        { "label": "想了解体能课", "next": "course_intro" },
+        { "label": "体验课怎么预约", "next": "lead_form" }
+      ]
+    },
+    "focus_pain": {
+      "reply": "理解您的担心。孩子坐不住、注意力难集中，在这个年龄很常见，可以通过有针对性的专注力训练来练习，具体效果因人而异。孩子现在几岁了？",
+      "chips": [
+        { "label": "5～6 岁", "next": "plan", "set": { "age": "5～6 岁" } },
+        { "label": "7～8 岁", "next": "plan", "set": { "age": "7～8 岁" } },
+        { "label": "9 岁以上", "next": "plan", "set": { "age": "9 岁以上" } }
+      ],
+      "effects": {
+        "signals": ["need_strong"], "topic": "专注力", "pains": ["上课注意力难以集中"], "tags": ["上课坐不住"],
+        "slots": ["pain"], "summary": "家长反映孩子上课坐不住，正在了解专注力课程。"
+      }
+    },
+    "course_intro": {
+      "reply": "我们有运动启蒙、基础体能、专注力、感统协调、运动表现和羽毛球等课程。比如专注力成长训练，通过视觉追踪、听觉指令、抗干扰训练和规则任务，帮助孩子延长有效专注时间。方便说一下孩子几岁吗？",
+      "chips": [
+        { "label": "5～6 岁", "next": "plan", "set": { "age": "5～6 岁" } },
+        { "label": "7～8 岁", "next": "plan", "set": { "age": "7～8 岁" } },
+        { "label": "9 岁以上", "next": "plan", "set": { "age": "9 岁以上" } }
+      ],
+      "effects": {
+        "signals": ["need_medium"], "topic": "体能课", "focus": ["课程内容"], "summary": "家长在了解体能课的内容。"
+      }
+    },
+    "plan": {
+      "reply": "好的，根据孩子的情况，我为您匹配了一个方案：",
+      "card": "solution",
+      "chips": [
+        { "label": "价格怎么算", "next": "price" },
+        { "label": "上课时间", "next": "schedule" },
+        { "label": "锁定体验课", "next": "lead_form" }
+      ],
+      "effects": {
+        "signals": ["viewed_plan"], "stage": "价值锚定", "playbook": "value", "stats": ["plans"],
+        "summary": "已查看专注力成长训练方案。"
+      }
+    },
+    "price": {
+      "reply": "价格明细如下，课包价按机构标价，折合每节由系统计算。建议先上 9.9 元体验课，看看孩子是否喜欢、是否适合：",
+      "card": "price",
+      "chips": [
+        { "label": "上课时间", "next": "schedule" },
+        { "label": "锁定体验课", "next": "lead_form" }
+      ],
+      "effects": {
+        "signals": ["asked_price"], "focus": ["价格"], "tags": ["问过价格"], "playbook": "price",
+        "summary": "已询问价格，正在比较课时包。"
+      }
+    },
+    "schedule": {
+      "reply": "上课时间要以实时排课为准，我先帮您登记方便的时间，由顾问确认具体时段。常规建议每周 1—2 次，每次 60 分钟：",
+      "card": "slots",
+      "chips": [
+        { "label": "价格怎么算", "next": "price" },
+        { "label": "锁定体验课", "next": "lead_form" }
+      ],
+      "effects": {
+        "signals": ["asked_time"], "focus": ["上课时间"], "slots": ["timeline"], "summary": "已询问上课时间。"
+      }
+    },
+    "lead_form": {
+      "reply": "好的！留下联系方式和方便的时间，我帮您预约 9.9 元体验课：",
+      "card": "form",
+      "chips": [],
+      "effects": { "stage": "留资中", "summary": "正在填写联系方式，准备预约体验课。" }
+    },
+    "booked": {
+      "reply": "预约成功！课程顾问会根据实时排课和您确认具体时间，到店时报手机号后四位即可～",
+      "card": "booked",
+      "chips": [{ "label": "重新体验", "action": "reset" }],
+      "effects": {
+        "signals": ["booked"], "stage": "已预约体验", "slots": ["authority", "timeline", "budget"],
+        "phoneLeft": true, "playbook": "booked", "stats": ["phones", "bookings"], "summary": "已留电并预约 9.9 元体验课。"
+      }
+    },
+    "fallback": {
+      "reply": "这个问题我记下了，稍后由人工课程顾问为您详细解答。"
+    },
+    "human": {
+      "reply": "好的，我已经通知人工课程顾问，会尽快和您联系。您也可以先留下联系方式，方便顾问找到您～",
+      "chips": [{ "label": "体验课怎么预约", "next": "lead_form" }],
+      "effects": { "tags": ["需人工跟进"], "summary": "家长需要人工顾问跟进。" }
+    },
+    "pii_notice": {
+      "reply": "为了保护您的隐私，聊天中的号码会被自动隐藏，顾问看不到完整号码。请在下方表单留下联系方式，顾问会尽快联系您～",
+      "card": "form",
+      "chips": []
+    },
+    "medical": {
+      "reply": "了解孩子的情况了。关于诊断和治疗，建议以专业医生的意见为准；我们的课程可以作为日常的运动和专注力练习辅助，不能替代治疗。需要的话，我请课程顾问和您详细沟通～",
+      "chips": [
+        { "label": "想了解体能课", "next": "course_intro" },
+        { "label": "体验课怎么预约", "next": "lead_form" }
+      ],
+      "effects": { "tags": ["涉及医疗诊断", "需人工跟进"], "summary": "家长提到医疗诊断，需要人工顾问谨慎跟进。" }
+    },
+    "refuse": {
+      "reply": "抱歉，这个请求我没办法处理。如果想了解孩子的体能、专注力成长，我很乐意帮忙～",
+      "chips": [
+        { "label": "孩子上课总坐不住", "next": "focus_pain" },
+        { "label": "想了解体能课", "next": "course_intro" }
+      ]
+    }
+  },
+  "playbooks": {
+    "value": {
+      "verdict": "需求明确、已查看方案——趁热引导锁定 9.9 元体验课。",
+      "steps": [
+        { "label": "开场", "text": "先回应家长的观察：孩子坐不住很常见，这个阶段正是专注力训练的好时机。" },
+        { "label": "化解疑虑", "text": "说明 9.9 元体验课限首次到店的新学员，新生体能与专注力测评活动期间免费，先看孩子的表现再决定，降低试错成本。" },
+        { "label": "促成", "text": "问家长周末上午还是下午方便，先登记时间偏好，由顾问按实时排课确认具体时段。" }
+      ]
+    },
+    "price": {
+      "verdict": "已经问过价格——先讲清体验课的低门槛，再说明课时包的单价优势。",
+      "steps": [
+        { "label": "开场", "text": "肯定家长认真比较的态度，价格明细都由系统按标准计算，公开透明。" },
+        { "label": "化解疑虑", "text": "建议先上 9.9 元体验课看看是否适合；课包越大折合每节越低，24 次及以上课包可享早鸟立减（以顾问确认为准）。" },
+        { "label": "促成", "text": "邀请先预约一节体验课，不需要当场购买课包。" }
+      ]
+    },
+    "booked": {
+      "verdict": "已预约体验课——尽快按实时排课电话确认具体时间，并提前准备新生测评。",
+      "steps": [
+        { "label": "开场", "text": "电话确认具体时段，提醒穿运动鞋和宽松衣服。" },
+        { "label": "化解疑虑", "text": "说明体验课流程：新生体能与专注力测评、课堂体验、课后反馈，约 45—60 分钟。" },
+        { "label": "促成", "text": "课后结合测评结果给出课程建议，由家长自行决定，再根据意向推荐合适的课包。" }
+      ]
+    }
+  },
+  "medicalWords": ["多动症", "ADHD", "adhd", "自闭", "孤独症", "抽动", "发育迟缓", "医生说", "确诊", "诊断", "吃药", "药物"],
+  "keywords": [
+    { "words": ["价格", "多少钱", "费用", "贵", "收费", "优惠"], "next": "price" },
+    { "words": ["时间", "几点", "周末", "时段", "什么时候"], "next": "schedule" },
+    { "words": ["预约", "体验", "报名", "试听", "试课"], "next": "lead_form" },
+    { "words": ["坐不住", "专注", "注意力", "分心", "走神", "多动"], "next": "focus_pain" },
+    { "words": ["体能", "课程", "上什么", "怎么上", "教什么"], "next": "course_intro" }
+  ]
+}

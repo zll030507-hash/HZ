@@ -1,0 +1,152 @@
+{
+  "note": "全部为虚构演示数据。核心疑虑比、方案采纳率的定义为暂定，见 HZ.md 待办事项。",
+  "kpis": [
+    {
+      "key": "visits",
+      "label": "今日进店",
+      "value": 128,
+      "unit": "",
+      "decimals": 0,
+      "delta": 12.3,
+      "deltaUnit": "%",
+      "goodWhenDown": false,
+      "trend": [
+        96,
+        104,
+        99,
+        112,
+        108,
+        114,
+        128
+      ],
+      "hint": "今天与 AI 顾问发生过对话的家长数"
+    },
+    {
+      "key": "phoneRate",
+      "label": "留电率",
+      "value": 34.4,
+      "unit": "%",
+      "decimals": 1,
+      "delta": 3.1,
+      "deltaUnit": "pt",
+      "goodWhenDown": false,
+      "trend": [
+        28.5,
+        30.2,
+        29.8,
+        31.6,
+        30.9,
+        31.3,
+        34.4
+      ],
+      "hint": "留下电话 44 ÷ 进店 128"
+    },
+    {
+      "key": "concernRatio",
+      "label": "核心疑虑比",
+      "value": 41,
+      "unit": "%",
+      "decimals": 0,
+      "delta": -5,
+      "deltaUnit": "pt",
+      "goodWhenDown": true,
+      "trend": [
+        49,
+        47,
+        48,
+        45,
+        46,
+        46,
+        41
+      ],
+      "hint": "提出疑虑的家长中，疑虑集中在价格上的比例（暂定）"
+    },
+    {
+      "key": "adoption",
+      "label": "方案采纳率",
+      "value": 27.9,
+      "unit": "%",
+      "decimals": 1,
+      "delta": 2.4,
+      "deltaUnit": "pt",
+      "goodWhenDown": false,
+      "trend": [
+        22.1,
+        23.4,
+        24,
+        25.2,
+        24.8,
+        25.5,
+        27.9
+      ],
+      "hint": "锁定体验课 17 ÷ 查看方案 61（暂定）"
+    }
+  ],
+  "focus": [
+    {
+      "name": "问价格",
+      "value": 34
+    },
+    {
+      "name": "问师资",
+      "value": 22
+    },
+    {
+      "name": "问校区",
+      "value": 18
+    },
+    {
+      "name": "问效果",
+      "value": 16
+    },
+    {
+      "name": "问退费",
+      "value": 10
+    }
+  ],
+  "funnel": [
+    {
+      "key": "visits",
+      "name": "进店咨询",
+      "value": 128
+    },
+    {
+      "key": "dialogs",
+      "name": "有效对话",
+      "value": 96
+    },
+    {
+      "key": "plans",
+      "name": "查看方案",
+      "value": 61
+    },
+    {
+      "key": "phones",
+      "name": "留下电话",
+      "value": 44
+    },
+    {
+      "key": "bookings",
+      "name": "预约体验",
+      "value": 17
+    }
+  ],
+  "misses": [
+    {
+      "q": "周末有没有早上 8 点前的班？",
+      "count": 5
+    },
+    {
+      "q": "课程能转给弟弟妹妹上吗？",
+      "count": 3
+    },
+    {
+      "q": "暑假集训包不包午饭？",
+      "count": 2
+    },
+    {
+      "q": "可以先试听两节再决定吗？",
+      "count": 2
+    }
+  ]
+}

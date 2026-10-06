@@ -1,0 +1,154 @@
+{
+  "note": "全部为虚构演示数据，不对应任何真实的家长、孩子或机构。",
+  "leads": [
+    {
+      "id": "L001",
+      "status": "follow_up",
+      "title": "7 岁男孩 · 专注力",
+      "child": {
+        "age": 7,
+        "gender": "男",
+        "grade": "小学一年级"
+      },
+      "channel": "展位 iPad",
+      "stage": "价值锚定",
+      "tags": [
+        "上课坐不住",
+        "问过价格"
+      ],
+      "summary": "家长反映孩子上课注意力难以集中，已查看专注力成长训练方案。",
+      "lastActive": "10 分钟前",
+      "phoneLeft": false,
+      "bant": {
+        "budget": 70,
+        "authority": 90,
+        "need": 95,
+        "timeline": 75
+      }
+    },
+    {
+      "id": "L002",
+      "status": "follow_up",
+      "title": "9 岁女孩 · 羽毛球进阶",
+      "child": {
+        "age": 9,
+        "gender": "女",
+        "grade": "小学三年级"
+      },
+      "channel": "前台 iPad",
+      "stage": "待入学测评",
+      "tags": [
+        "已有基础",
+        "想参加比赛"
+      ],
+      "summary": "学过一年羽毛球，希望进入羽毛球提高与实战班，关心周末班的上课时间。",
+      "lastActive": "12 分钟前",
+      "phoneLeft": true,
+      "bant": {
+        "budget": 85,
+        "authority": 80,
+        "need": 90,
+        "timeline": 95
+      }
+    },
+    {
+      "id": "L003",
+      "status": "follow_up",
+      "title": "4 岁男孩 · 幼小体态",
+      "child": {
+        "age": 4,
+        "gender": "男",
+        "grade": "幼儿园中班"
+      },
+      "channel": "展位 iPad",
+      "stage": "方案已发送",
+      "tags": [
+        "体态问题",
+        "问校区"
+      ],
+      "summary": "家长担心孩子走路内八，询问离家最近的校区。",
+      "lastActive": "35 分钟前",
+      "phoneLeft": true,
+      "bant": {
+        "budget": 60,
+        "authority": 70,
+        "need": 75,
+        "timeline": 55
+      }
+    },
+    {
+      "id": "L004",
+      "status": "follow_up",
+      "title": "6 岁女孩 · 感统协调",
+      "child": {
+        "age": 6,
+        "gender": "女",
+        "grade": "幼儿园大班"
+      },
+      "channel": "前台 iPad",
+      "stage": "价格疑虑",
+      "tags": [
+        "幼小衔接",
+        "觉得偏贵"
+      ],
+      "summary": "认可课程内容，但对课时单价有顾虑，想先了解体验课。",
+      "lastActive": "1 小时前",
+      "phoneLeft": false,
+      "bant": {
+        "budget": 40,
+        "authority": 85,
+        "need": 70,
+        "timeline": 60
+      }
+    },
+    {
+      "id": "L005",
+      "status": "follow_up",
+      "title": "11 岁男孩 · 体能提升",
+      "child": {
+        "age": 11,
+        "gender": "男",
+        "grade": "小学五年级"
+      },
+      "channel": "展位 iPad",
+      "stage": "初步咨询",
+      "tags": [
+        "备考体测",
+        "家长代问"
+      ],
+      "summary": "为体育测试做准备，咨询者是祖辈，需与父母确认。",
+      "lastActive": "2 小时前",
+      "phoneLeft": false,
+      "bant": {
+        "budget": 50,
+        "authority": 25,
+        "need": 60,
+        "timeline": 40
+      }
+    },
+    {
+      "id": "L006",
+      "status": "follow_up",
+      "title": "8 岁女孩 · 专注力",
+      "child": {
+        "age": 8,
+        "gender": "女",
+        "grade": "小学二年级"
+      },
+      "channel": "前台 iPad",
+      "stage": "初步咨询",
+      "tags": [
+        "随便看看"
+      ],
+      "summary": "路过展位随机咨询，暂无明确需求。",
+      "lastActive": "3 小时前",
+      "phoneLeft": false,
+      "bant": {
+        "budget": 35,
+        "authority": 60,
+        "need": 30,
+        "timeline": 25
+      }
+    }
+  ]
+}

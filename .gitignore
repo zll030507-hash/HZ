@@ -1,0 +1,19 @@
+# 依赖与环境
+node_modules/
+.venv/
+__pycache__/
+.env
+.env.*
+
+# 数据：只允许提交 demo 和说明文件
+data/*
+!data/README.md
+!data/demo/
+
+# 前端打包产物
+backend/app/static/
+
+# 模型文件
+*.safetensors
+*.bin
+*.gguf
