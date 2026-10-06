@@ -58,7 +58,7 @@ watch(
     <!-- 顶部状态栏 -->
     <header class="relative flex items-center justify-between gap-3 border-b border-ink-900/15 bg-white/10 px-5 py-3 backdrop-blur-md">
       <div class="min-w-0">
-        <p class="truncate text-sm font-semibold text-ink-900">{{ catalog.brand.name }}<span class="ml-2 text-[10px] font-normal text-ink-800/70">由 {{ catalog.brand.poweredBy }} 提供</span></p>
+        <p class="truncate text-sm font-semibold text-ink-900">{{ catalog.brand.shortName || catalog.brand.name }}<span class="ml-2 text-[10px] font-normal text-ink-800/70">由 {{ catalog.brand.poweredBy }} 提供</span></p>
         <p class="mt-0.5 flex items-center gap-2 text-xs text-ink-800/80">
           <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-breathe" />
           AI 首席咨询顾问小智已接入

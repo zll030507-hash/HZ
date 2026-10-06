@@ -64,6 +64,7 @@ def build_catalog() -> dict:
     return {
         "note": "由后端根据 data/demo/knowledge-base.json（澄星青少年成长中心，虚构机构）生成，请勿手工修改。",
         "brand": {"name": org.name if org else "机构", "slogan": org.body.split("。")[0] if org else "",
+                  "shortName": cfg.get("brandShortName") or (org.name if org else "机构"),   # 家长端顶部显示的简称
                   "poweredBy": "EduVision AI"},
         "coach": {"code": coach.code, "name": coach.name, "initial": coach.name[0],
                   "years": coach.attrs.get("years", ""), "title": coach.title,

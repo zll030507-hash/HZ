@@ -32,7 +32,7 @@ const status = computed(() => STATUS[conn.harness])
   <div class="stage-bg relative flex h-screen flex-col overflow-hidden text-deck-100">
     <header class="relative flex h-12 shrink-0 items-center justify-between gap-4 bg-deck-900/60 px-5 backdrop-blur-md">
       <div class="flex min-w-0 items-baseline gap-3">
-        <h1 class="neon-text truncate text-sm font-semibold">EduVision AI 评委全景演示工作台</h1>
+        <h1 class="neon-text truncate text-sm font-semibold">HZ EduPulse</h1>
         <span class="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-deck-500 md:inline">Dual-Screen Simulator</span>
       </div>
       <div class="flex shrink-0 items-center gap-2 text-xs">
