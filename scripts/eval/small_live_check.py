@@ -8,6 +8,8 @@
     $env:SMALL_MODEL_URL = [Environment]::GetEnvironmentVariable('SMALL_MODEL_URL','User')   # 另两个同理
     backend/.venv/Scripts/python scripts/eval/small_live_check.py
 输出：data/eval/v1/results/live_check.json，并把测试集结果以 exp04_live 并入 summary.json
+本地推理服务（端云协同，llama.cpp）：--tag exp04_local --model-desc "…" --skip-drills --skip-ws，
+结果另存为 <tag>.check.json，不覆盖云端实测
 """
 import os
 import tempfile
@@ -129,6 +131,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="小模型接入实测")
     ap.add_argument("--max-fallback", type=int, default=5)
     ap.add_argument("--skip-ws", action="store_true")
+    ap.add_argument("--skip-drills", action="store_true", help="跳过降级演练（不调用千问）")
+    ap.add_argument("--tag", default="exp04_live", help="结果在 summary.json 中的名字")
+    ap.add_argument("--model-desc", default="exp04（vLLM + suffix，经 cpolar）")
     args = ap.parse_args()
     for k in ("SMALL_MODEL_URL", "SMALL_MODEL_KEY"):
         if not os.environ.get(k):
@@ -149,14 +154,14 @@ def main() -> None:
     result["latency_s"] = info["latency_small_s"]
     for k in ("calls_api", "tokens_total", "tokens_per_call"):
         result.pop(k, None)
-    summary["exp04_live"] = {"model": "exp04（vLLM + suffix，经 cpolar）", "paths": info["paths"], **result}
+    summary[args.tag] = {"model": args.model_desc, "paths": info["paths"], **result}
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    Path(DATA / "eval/v1/results/exp04_live.predictions.jsonl").write_text(
+    Path(DATA / f"eval/v1/results/{args.tag}.predictions.jsonl").write_text(
         "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds.values()), encoding="utf-8")
 
     print("2/3 降级演练…")
     fresh_clients()
-    dr = asyncio.run(drills())
+    dr = {} if args.skip_drills else asyncio.run(drills())
     print("3/3 真实后端对话…")
     fresh_clients()
     dialog = [] if args.skip_ws else ws_dialog()
@@ -171,7 +176,8 @@ def main() -> None:
         "drills": dr, "dialog": dialog,
         "gateway": {"small_usage": gw.small_status()["usage"], "api_usage": gw.status()["usage"]},
     }
-    (DATA / "eval/v1/results/live_check.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_name = "live_check.json" if args.tag == "exp04_live" else f"{args.tag}.check.json"
+    (DATA / "eval/v1/results" / out_name).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 

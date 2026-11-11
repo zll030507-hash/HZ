@@ -21,6 +21,18 @@
 | `purge_chats.py` | 手动清理会话原文：默认删除到期的（与后端每小时自动清理相同），`--all` 一键清空全部原文；会话的数字摘要保留 |
 | `build_catalog.py` | 生成家长端离线兜底快照 `data/demo/catalog.json`（与 `GET /api/catalog` 相同）。在临时空库中导入知识库后生成，不读本机数据库。改了知识库或 `backend/app/services/catalog.py` 后运行：`backend/.venv/Scripts/python scripts/build_catalog.py` |
 
+## 本地端云协同（`local/`）
+| 脚本 | 作用 |
+|---|---|
+| `start_edge.ps1` | 本机显卡启动自训练理解小模型（llama.cpp）并启动接好它的后端；`-ModelOnly` 只检查模型能否启动。说明见 `docs/edge-cloud.md` |
+
+## 部署脚本（`deploy/`）
+| 脚本 | 作用 |
+|---|---|
+| `make_studio_bundle.py` | 生成魔搭创空间（Docker）部署包 `build/studio/`：打包前端、复制后端和演示数据、锁定依赖版本，检查没有密钥 / 数据库，并在本机试运行。步骤见 `docs/deploy-studio.md` |
+| `make_dataset_bundle.py` | 生成魔搭数据集发布包 `build/dataset/`（训练 / 验证 / 测试集、检索评测集、虚构知识库、说明卡 `deploy/dataset/README.md`），公开前检查号码都是假号码、没有身份证号 / 邮箱 / 密钥 |
+| `make_notebook.py` | 生成比赛用 Notebook `deploy/notebook/HZ-EduPulse-understand-demo.ipynb`：从魔搭下载模型 → 理解示例 → 抽样评测，不需要密钥 |
+
 ## 验收脚本（`acceptance/`）
 | 脚本 | 作用 |
 |---|---|
@@ -46,7 +58,7 @@
 |---|---|
 | `baseline.py` | 在测试集上评测关键词规则 / qwen-turbo / qwen-plus，结果写到 `data/eval/v1/results/`；用量单独记在 `data/eval-ledger.json`，上限由 `EVAL_TOKEN_CAP` 控制（默认 1,500,000） |
 | `metrics.py` | 指标：逐字段对比、风险识别、路由准确率、漏转人工 |
-| `small_live_check.py` | 小模型接入实测：测试集准确率、端到端延迟、降级演练、真实后端对话（`--skip-ws` 跳过对话）。需要 `SMALL_MODEL_URL` / `SMALL_MODEL_KEY` / `DASHSCOPE_API_KEY` |
+| `small_live_check.py` | 小模型接入实测：测试集准确率、端到端延迟、降级演练、真实后端对话（`--skip-ws` 跳过对话，`--skip-drills` 跳过降级演练，`--tag` 另存结果，如本地部署 `exp04_local_q8`）。需要 `SMALL_MODEL_URL` / `SMALL_MODEL_KEY` / `DASHSCOPE_API_KEY` |
 | `retrieval.py` | 知识库检索评测：审核表导出 / 导回（`export` / `import`；审核表只显示中文资料名称和原文，下拉选择判断，编号列隐藏），在 `data/eval/retrieval/v1.jsonl` 上评测检索并扫描盲区阈值（`run`）。不联网、不花钱，在临时空库中导入知识库，结果写到 `data/eval/retrieval/results/`；`model-input` 生成小模型推理输入，`run --pred` 增加小模型意图模式；`intent+trigger`、`model_i2+trigger` 模式与线上规则一致（限定类别查不到时整句命中触发词）。报告见 `docs/eval-retrieval.md` |
 
 测试（不联网）：`backend/.venv/Scripts/python -m pytest scripts/eval/tests -q`

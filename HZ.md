@@ -96,6 +96,9 @@
 - 2026-10-06：修复全套测试发现的两个问题（用户确认）：① 价格类提问命中与价格无关的资料（课程以外、出处不在「价格」栏目下）时只用资料回答、不挂价格卡；入库前没有资料时仍给价格卡（要靠小模型下一轮训练改正「发票 / 收据」类误判）。② 审核增加「相关资料」提醒（名称 + 正文检索 ≥ 0.4，最多 3 条；实测相关的 ≥ 0.4、无关的 ≤ 0.25），入库 / 合并后接口返回 `related`，页面每条带「去修改」。本次未提交 git。
 - 2026-10-06：**管理后台阶段 7 完成（后台全部完成）**。新增 `scripts/acceptance/full_flow.py` 全流程验收脚本（临时库 + 真实后端 + 模拟家长端和驾驶舱；默认免费，`--live` 调真实模型）与测试文件 `data/demo/acceptance/autumn-handbook.pdf`（虚构，故意含违规说法）；免费 31/31、真实模型 29/29（3,598 token，用户同意）。验收脚本发现承诺效果规则漏过"保证 4 周内孩子平衡力明显提高"（间隔超过 6 个字），放宽到 12 个字。新增安全测试：遍历接口文档里的 26 个管理接口，确认都要密钥、密钥不出现在响应里。文档：`docs/admin-guide.md`（教务操作手册）、`docs/admin-api.md`（重写为接口参考）、`docs/admin-acceptance.md`（验收记录、已知限制）；各 README 补充。用户同意本阶段结束后提交 git。
 - 2026-10-06：第二轮检索触发词（用户让直接操作，见 `docs/eval-retrieval.md` 第七节）：只看调参集在线上规则下的错题，补 5 个词（T003 / C04「感统」、C02「体能课」、C03「专注力课」、F15「短期还是长期」）；「定金」会误配应判盲区的题，试过后去掉。调参集线上规则答对 41 → 44、覆盖率 0.788 → 0.846，准确率和盲区识别不降；阈值仍 0.20；测试集不变。
+- 2026-10-06：比赛提交准备（用户确认）：工作台标题改为「HZ EduPulse」、家长端顶部显示简称「澄星成长」（`catalog-config.json` 的 `brandShortName`，知识库全称不变）；提交方式选魔搭创空间（Docker、免费 CPU，云端演示版理解用千问，不接小模型），部署包脚本 `scripts/deploy/make_studio_bundle.py`、步骤 `docs/deploy-studio.md`；评委可用专用演示管理密钥（只填在创空间环境变量和作品介绍里，不写进文件）；每日额度保持 10 万；模型要上传到魔搭；端云协同要做（本机 RTX A1000 4GB 跑量化小模型，待完成）。
+- 2026-10-06：**端云协同实测通过**（`docs/edge-cloud.md`、`train/records/local-edge.md`）：exp04 转 Q8_0 GGUF 并随合并模型上传到魔搭 `Harri0930/HZ-EduPulse-Understand-1.7B`（比赛模型链接）；本机 RTX A1000 用 llama.cpp 运行，300 句路由 0.857、转人工召回 0.905、误拒绝 0（与云端一致），p50 0.79 秒，千问 0 次；Q4_K_M 掉点（路由 0.79、漏转 11）不采用；CPU 2 线程单句 2.3～3.4 秒，创空间免费 CPU 不跑小模型。新增 `scripts/local/start_edge.ps1` 一键启动本地端云模式。创空间演示版已上线并验证（WebSocket、知识问答、盲区、评委密钥）。本次未提交 git。
+- 2026-10-07：比赛选填项：数据集（`scripts/deploy/make_dataset_bundle.py` → `build/dataset/`，训练 3,348 / 验证 399 / 测试 300 / 检索评测 129 + 虚构知识库，62 个号码全部是假号码，说明卡 `deploy/dataset/README.md`，上传到魔搭 `Harri0930/HZ-EduPulse-Understand-Data`）；Notebook（`scripts/deploy/make_notebook.py` → `deploy/notebook/HZ-EduPulse-understand-demo.ipynb`，一键下载模型、看示例、抽样评测）。上传和发布由用户操作。本次未提交 git。
 
 ## 常见陷阱
 - 本机开着 Clash 等代理软件的 TUN 模式时，cpolar 流量会绕道代理，公网延迟会从约 100 ms 升到约 700 ms。必须在代理软件中为 cpolar 设置直连规则。详见 `docs/ws-verification.md` 的"常见陷阱"。
@@ -109,6 +112,7 @@
 - WebSocket 测试必须用 `conftest.py` 的 `client` 夹具（`with TestClient(app)`，所有连接共用一个事件循环）。直接用 `TestClient(app)` 时每个连接各跑一个事件循环，后端从家长端往驾驶舱发消息时如果驾驶舱已经在等，唤醒会丢失、测试卡死；只要处理过程中有一点真实耗时（如写数据库）就会触发。线上 uvicorn 只有一个事件循环，不受影响。
 - 资料导入时模型会"补全"原文没有的信息（职务、年龄、把活动归为课程），提示词要求"没写就留空"仍不能完全避免；审核里"原文里找不到的数字"只能查数字，文字类的编造要靠阶段 6 人工核对。
 - `SMALL_MODEL_URL` 要用 **Notebook 上 cpolar（指向 18000）** 的地址，不是本机演示隧道（指向 8000）。填错时 `/v1/models` 会返回演示页的 HTML（状态码 200），看起来像通了；检查方法：返回的是 JSON 且模型名为 `eduvision-understand`。vLLM 在 Notebook 上是后台运行的，看 `output/serve.log` 和 `pgrep -af "vllm serve"`；cpolar 在单独的终端标签里前台运行。
+- PowerShell 脚本（`.ps1`）含中文时要用**带 BOM 的 UTF-8** 保存，否则 Windows PowerShell 5.1 按本地编码读取、解析失败。魔搭 Notebook 连不上 GitHub（克隆超时），需要的开源工具在本机下载后打包上传。
 - 小模型演示（Notebook 上的 vLLM + cpolar）：① vLLM 第一次启动要现场编译，可能超过 10 分钟，日志在动就是还在启动；② cpolar 在 Notebook 里用 `nohup … &` 放后台会立即退出，目前在单独的终端标签里前台运行（标签或页面关掉隧道就断）；③ 免费隧道每次重启地址都会变，`SMALL_MODEL_URL` 要同步更新，格式是完整地址加 `/v1`（例：`https://abcd1234.r32.cpolar.top/v1`），不要把地址再套进 `https://…cpolar.top` 模板里；④ 隧道断开时后端会退回千问，不影响演示，但前 3 句每句多等 1.5 秒（之后熔断）。
 
 ## 待办事项

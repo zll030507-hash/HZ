@@ -17,3 +17,6 @@ backend/app/static/
 *.safetensors
 *.bin
 *.gguf
+
+# 部署包（scripts/deploy/make_studio_bundle.py 生成）
+build/
